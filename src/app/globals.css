@@ -1,0 +1,81 @@
+@import "tailwindcss";
+
+@theme {
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-ink: #1b1d2a;
+  --color-muted: #5a5f75;
+  --color-page: #f3f3f6;
+  --color-line: #e1e3ec;
+  --color-edge: #8a8fa5;
+
+  --color-blue: #1d3fd8;
+  --color-blue-dark: #132c9e;
+  --color-blue-tint: #e6ebff;
+  --color-blue-mid: #4c69ee;
+  --color-blue-soft: #b9c5ff;
+
+  --color-coral: #ff6b3d;
+  --color-coral-tint: #ffe3da;
+  --color-red: #b3260b;
+  --color-yellow: #ffc93d;
+  --color-yellow-tint: #fff1c9;
+  --color-brown: #6b4a00;
+  --color-green: #0a6252;
+  --color-green-tint: #d9f0e8;
+
+  --font-sans: var(--font-onest), system-ui, sans-serif;
+  --radius-card: 18px;
+  --radius-control: 13px;
+  --radius-chip: 9px;
+  --shadow-float: 0 1px 2px rgb(27 29 42 / 0.06), 0 12px 32px -8px rgb(27 29 42 / 0.22);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: var(--color-page);
+    color: var(--color-ink);
+  }
+  h1,
+  h2,
+  h3 {
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  label:has(input:not(:disabled)),
+  select {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-blue-mid);
+    outline-offset: 2px;
+  }
+  ::placeholder {
+    color: var(--color-muted);
+    opacity: 1;
+  }
+}
+
+@utility card {
+  border-radius: var(--radius-card);
+  background: var(--color-white);
+}
+
+@utility pop {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: pop 140ms ease-out;
+  }
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.985);
+  }
+}
