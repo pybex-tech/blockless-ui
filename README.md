@@ -1,43 +1,71 @@
 # Daily Updates web
 
-The web app for Daily Updates: field staff post progress on their tasks, managers follow along. Built with Next.js 16, React 19, Tailwind CSS 4 and TypeScript.
-
-**It runs on made-up data.** Nothing is sent to the backend yet. The mock follows the same rules and answers with the same error codes as the Java services in [blockless](https://github.com/pybex-tech/blockless), and it lives entirely in your browser.
+The web app for Daily Updates: field staff post progress on their tasks, managers follow along. Built with Next.js 16, React 19, Tailwind CSS 4 and TypeScript. The backend is in [blockless](https://github.com/pybex-tech/blockless).
 
 ## Run it
 
-You need Node 20.9 or newer.
+You need Node 20.9 or newer, and the backend running on your machine (see its README).
 
 ```bash
 npm install
 npm run dev      # http://localhost:3000
 ```
 
-`npm run build` and `npm start` run it the way it would run in production. `npm run lint` checks the code.
+Sign in with a number that was added in the app. The first admin is `+91 55501 00001`. On your own machine no SMS is sent. The backend writes the code to its log instead:
 
-## Look around
+```bash
+grep '{code=' .run/identity-service.log | tail -1     # in the backend's folder
+```
 
-The sign-in page lists Rohan, Meera and Sameer: click one to go straight in. To see the sign-in steps, type a number from the table and the code `123456`.
+A number can get 5 codes an hour.
 
-| Person | Role | Number | Sees |
-|---|---|---|---|
-| Rohan | Employee | +91 55501 04821 | Own tasks, updates and projects |
-| Meera | Manager | +91 55501 04102 | Their team: today, updates, map, people, projects |
-| Sameer | Admin | +91 55501 00101 | Everyone, plus work hours, holidays and Microsoft 365 |
-| Kavya | Employee, first sign-in | +91 55501 07736 | The question about sharing location |
+`npm run build` and `npm start` run the app the way it runs in production. `npm run lint` checks the code.
 
-The **Demo** button switches person, resets the data, and shows what happens when the connection is slow, a page doesn't load, a save fails or someone else edited first. It also sets how Microsoft 365 answers.
+## Settings
 
-The clock is fixed to an afternoon on a working day, so the screens have something to show at any hour.
+Copy `.env.example` to `.env.local` to change these. On a server, set them as environment variables.
 
-Stand-ins, until the backend is wired: the team map is a drawing, the Microsoft sign-in page is ours, and attached files stay in the browser.
+| Variable | Needed | What it is |
+|---|---|---|
+| `API_URL` | On a server | Where the backend's gateway is, `http://localhost:8080` if not set. Use its private address: the gateway limits sign-ins per visitor, and behind a second load balancer all visitors look like one |
+| `NEXT_PUBLIC_GOOGLE_MAPS_KEY` | For the map | A key for the Maps JavaScript API. Limit it to your website's address. Without it, the team map page shows only the list |
+| `NEXT_PUBLIC_GOOGLE_MAPS_MAP_ID` | For the map | A map ID from Google Cloud. Without it, Google's test ID is used |
+
+The two Google settings are built in, so set them before `npm run build`.
+
+The backend has two settings for the web app: `web_origins`, so browsers may send files to storage, and `MICROSOFT_RETURN_TO`, the page admins come back to after signing in to Microsoft.
+
+Serve the app over HTTPS. The session cookies don't work without it, except on `localhost` and local network addresses such as `192.168.1.7`, for trying things out. Previews inside an editor may refuse the cookies, so use a normal browser window.
+
+## How it talks to the backend
+
+```
+browser  →  /api/v1/…  (this app's server)  →  gateway  →  services
+browser  →  file storage, with a link that works for a few minutes
+```
+
+- **Tokens stay on the server side.** They are in cookies that scripts on the page can't read. `src/lib/server/gateway.ts` sets them, and `src/app/api/v1` adds the access token to each call.
+- **The browser renews the session** shortly before the access token runs out, through `src/app/api/session`. The backend ends a session when a refresh token is used twice, so a lock makes sure only one tab renews at a time (`src/lib/api/http.ts`).
+- **After a change, what is on screen loads again** at once, and after 1 and 3 seconds. The backend's services tell each other about changes with a short delay (`src/app/providers.tsx`).
+
+## Where things are
+
+```
+src/app/          Routes. Each page file only sets the title and renders a screen.
+src/app/api/      The server side: the session, and passing calls on to the backend.
+src/features/     The screens, one folder per subject.
+src/components/   Shared parts: ui/ (buttons, fields, dialogs), shell/ (navigation, access).
+src/lib/api/      Every backend call (client.ts) and what it sends and returns (types.ts).
+```
+
+Colours, radii and fonts are set in `src/app/globals.css`.
 
 ## Pages and the calls behind them
 
-| Page | Calls (names from `src/lib/api/client.ts`) |
+| Page | Calls in `src/lib/api/client.ts` |
 |---|---|
-| `/sign-in`, `/location-consent` | `auth.sendCode`, `auth.signIn`, `location.me`, `location.consent` |
-| `/tasks`, `/tasks/new` | `tasks.list`, `tasks.create`, `projects.members` |
+| `/sign-in`, `/location-consent` | `auth.sendCode`, `signIn`; `location.me`, `consent` |
+| `/tasks`, `/tasks/new` | `tasks.list`, `create`; `projects.members` |
 | `/tasks/[taskId]` | `tasks.get`, `change`, `reassign`, `cancel`; `updates.thread`, `comment`, `deleteComment` |
 | `/updates`, `/my-updates` | `updates.list` |
 | `/updates/new` | `updates.post`; `files.start`, `send`, `complete`, `get`, `link`, `remove` |
@@ -46,33 +74,11 @@ Stand-ins, until the backend is wired: the team map is a drawing, the Microsoft 
 | `/projects`, `/projects/new`, `/projects/[projectId]` | `projects.list`, `create`, `get`, `change`, `members`, `addMember`, `removeMember` |
 | `/people`, `/people/new`, `/people/[personId]` | `people.list`, `add`, `get`, `change`, `inviteAgain`, `deactivate`; `dashboard.personDay`, `location.person` |
 | `/notifications`, `/profile/notifications` | `notifications.list`, `markRead`, `markAllRead`, `preferences`, `setPreferences` |
-| `/profile`, `/profile/devices` | `people.me`, `location.me`, `setSharing`, `consent`, `deleteHistory`; `auth.sessions`, `endSession`, `signOut` |
+| `/profile`, `/profile/devices` | `people.me`; `location.me`, `setSharing`, `consent`, `deleteHistory`; `auth.sessions`, `endSession`, `signOut` |
 | `/organisation` and below | `organisation.get`, `change`; `calendar.holidays`, `setHoliday`, `removeHoliday`, `microsoft`, `connectMicrosoft`, `finishMicrosoft`, `disconnectMicrosoft` |
 
-Backend calls without a screen:
+Backend calls the web app doesn't use:
 
 - `POST /v1/location/pings` and `PUT`/`DELETE /v1/notifications/devices/{id}` are for the phone app. It sends the position and receives push messages.
 - `GET /v1/integrations/microsoft/callback` is where Microsoft sends the browser. The backend answers it.
-- `POST /v1/auth/refresh` belongs in the HTTP client, which renews the session by itself.
 - `GET /v1/updates/{id}` isn't needed: lists and threads already carry the whole update.
-
-## Where things are
-
-```
-src/app/          Routes. Each page file only sets the title and renders a screen.
-src/features/     The screens, one folder per subject.
-src/components/   Shared parts: ui/ (buttons, fields, dialogs), shell/ (navigation, access).
-src/lib/api/      The contract with the backend: types, the Api interface, and which one is used.
-src/lib/mock/     The made-up backend. Goes away.
-src/features/demo The demo people and the Demo panel. Goes away.
-```
-
-Colours, radii and fonts are set in `src/app/globals.css`.
-
-## Wiring the real backend
-
-1. Write a second `Api` with `fetch`. Each method in `src/lib/api/client.ts` names its HTTP call. `version` goes in `If-Match`, `key` in `Idempotency-Key`, and a failure becomes an `ApiError`. Renew the session here when a token runs out.
-2. Export it from `src/lib/api/index.ts`. The screens keep calling the same methods.
-3. In `src/lib/session.ts`, read who is signed in from the real session. Decide first where the browser keeps the refresh token; an HTTP-only cookie is the safer choice.
-4. Delete `src/lib/mock`, `src/features/demo` and `src/app/(welcome)/demo`, then follow the type errors: `sign-in.tsx` and `gates.tsx` use the demo parts, and `src/lib/clock.ts` can return the plain time.
-5. Replace the drawn map in `src/features/team/pune-map.tsx` with a real one.

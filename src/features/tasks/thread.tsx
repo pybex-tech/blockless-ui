@@ -1,11 +1,12 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
 import { SendHorizontal, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { api, type Task, type ThreadEntry } from "@/lib/api";
 import { cn } from "@/lib/cn";
 import { dayAndTime } from "@/lib/format";
-import { useAction, useList, useMe, useSubmitKey, useZone } from "@/lib/hooks";
+import { loadAll, useAction, useMe, useSubmitKey, useZone } from "@/lib/hooks";
 import { canDeleteComment, managesPeople } from "@/lib/permissions";
 import { Avatar, StatusBadge, Tag } from "@/components/bits";
 import { AttachButton, AttachmentList, Files, useAttachments } from "@/components/files";
@@ -15,13 +16,13 @@ import { Failed, FormError, Loading } from "@/components/ui/states";
 
 /** Updates and comments of one task, oldest first. */
 export function Thread({ task, closed }: { task: Task; closed: boolean }) {
-  const list = useList(["thread", task.id], () => api.updates.thread(task.id));
+  const list = useQuery({ queryKey: ["thread", task.id], queryFn: () => loadAll((cursor) => api.updates.thread(task.id, { cursor, limit: 100 })) });
   if (list.isPending) return <Loading rows={2} />;
-  if (!list.items) return <Failed error={list.error} onRetry={list.refetch} />;
+  if (!list.data) return <Failed error={list.error} onRetry={list.refetch} />;
   return (
     <>
-      {list.items.length === 0 && <p className="py-4 text-muted">No updates or comments yet.</p>}
-      <ol className="flex flex-col gap-5">{list.items.map((entry) => <Entry key={entry.id} entry={entry} taskId={task.id} />)}</ol>
+      {list.data.length === 0 && <p className="py-4 text-muted">No updates or comments yet.</p>}
+      <ol className="flex flex-col gap-5">{list.data.map((entry) => <Entry key={entry.id} entry={entry} taskId={task.id} />)}</ol>
       {closed ? <p className="mt-6 rounded-control bg-page px-4 py-3 text-muted">This project is archived, so nothing new can be posted.</p> : <CommentBox task={task} />}
     </>
   );

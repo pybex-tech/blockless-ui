@@ -12,17 +12,34 @@ function signInAgain(error: unknown) {
   if (error instanceof ApiError && error.code === "SIGN_IN_REQUIRED") loadPage("/sign-in");
 }
 
+/**
+ * What one backend service saves reaches the others a moment later, usually within a second. So what is on screen is loaded
+ * again right after a change, and twice more.
+ */
+const RELOAD_AFTER = [0, 1000, 3000];
+
+/** File links are left alone: a new link to the same picture would make it load again. */
+const reload = (client: QueryClient) => void client.invalidateQueries({ predicate: (query) => query.queryKey[0] !== "file-link" });
+
+/** No answer, a busy backend, or something so new that not every service knows it yet. */
+const mayPass = (error: unknown) => error instanceof ApiError && [0, 404, 503].includes(error.status);
+
 function createClient() {
   const client: QueryClient = new QueryClient({
     queryCache: new QueryCache({ onError: signInAgain }),
     mutationCache: new MutationCache({
       onError: signInAgain,
-      onSuccess: () => void client.invalidateQueries(),
+      onSuccess: () => RELOAD_AFTER.forEach((wait) => setTimeout(() => reload(client), wait)),
     }),
     defaultOptions: {
+      // "always": say that there is no internet, instead of waiting for it without a word
+      mutations: { networkMode: "always" },
       queries: {
+        networkMode: "always",
+        refetchOnReconnect: true,
         staleTime: 10_000,
-        retry: (failures, error) => failures < 1 && !(error instanceof ApiError),
+        retry: (failures, error) => failures < 2 && mayPass(error),
+        retryDelay: 700,
       },
     },
   });

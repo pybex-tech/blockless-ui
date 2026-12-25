@@ -1,11 +1,10 @@
 import type { DayOfWeek, Instant, LocalDate, LocalTime } from "./api/types";
-import { now } from "./clock";
 
 const DAYS: DayOfWeek[] = ["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"];
 export const WEEK: DayOfWeek[] = ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"];
 
 /** Which day it is in this time zone at this moment. */
-export function dayIn(zone: string, at: Date | Instant = now()): LocalDate {
+export function dayIn(zone: string, at: Date | Instant = new Date()): LocalDate {
   return new Intl.DateTimeFormat("en-CA", { timeZone: zone, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(at));
 }
 

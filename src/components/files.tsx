@@ -6,6 +6,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { api, type FileInfo } from "@/lib/api";
 import { cn } from "@/lib/cn";
 import { fileSize } from "@/lib/format";
+import { newId } from "@/lib/new-id";
 import { Dialog, useOpen } from "./ui/dialog";
 import { messageOf } from "./ui/states";
 
@@ -61,7 +62,7 @@ export function useAttachments(projectId: string | null) {
     if (!projectId) return;
     const added = files.slice(0, MOST_FILES - items.length).map((file): Attachment => {
       const problem = !TYPES.includes(file.type) ? "Only JPEG, PNG, HEIC and PDF files can be attached" : file.size > MOST_BYTES ? "Files can be up to 10 MB" : null;
-      return { key: crypto.randomUUID(), file, projectId, fileId: null, stage: problem ? "FAILED" : "SENDING", problem, canRetry: false };
+      return { key: newId(), file, projectId, fileId: null, stage: problem ? "FAILED" : "SENDING", problem, canRetry: false };
     });
     setItems((all) => [...all, ...added]);
     added.filter((one) => one.stage === "SENDING").forEach(send);

@@ -21,12 +21,7 @@ export type PageRequest = { cursor?: string; limit?: number };
 // Identity
 
 export type CodeSent = { challengeId: string; expiresInSeconds: number; resendAfterSeconds: number };
-export type SignedIn = {
-  accessToken: string;
-  accessTokenExpiresInSeconds: number;
-  refreshToken: string;
-  person: { id: string; name: string; role: Role };
-};
+export type SignedIn = { person: { id: string; name: string; role: Role } };
 export type Session = { id: string; deviceName: string | null; createdAt: Instant; lastUsedAt: Instant; current: boolean };
 
 // People

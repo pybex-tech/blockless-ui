@@ -10,8 +10,8 @@ import { Avatar, PageHeader, Tag } from "@/components/bits";
 import { ButtonLink } from "@/components/ui/button";
 import { FilterSelect } from "@/components/ui/field";
 import { Empty, Failed, Skeleton } from "@/components/ui/states";
+import { hasMap, LazyMap } from "./lazy-map";
 import { locationText } from "./location-text";
-import { PuneMap } from "./pune-map";
 
 const ORDER = { SHARING: 0, NO_POSITION: 1, OFF: 2, OUTSIDE_WORK_HOURS: 3 };
 const LABEL = { SHARING: null, NO_POSITION: "Waiting", OFF: "Off", OUTSIDE_WORK_HOURS: "Not working" };
@@ -35,7 +35,8 @@ export function TeamMap() {
       {team.isPending ? <Skeleton className="h-[60dvh]" /> : !team.data ? <Failed error={team.error} onRetry={team.refetch} />
         : !people.length ? <Empty icon={MapPinned} title="Nobody to show">There is nobody from your team on this project.</Empty> : (
           <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
-            <PuneMap people={people} chosen={chosen} onChoose={(id) => setChosen(id === chosen ? null : id)} className="aspect-square max-h-[60dvh] w-full sm:aspect-[16/10] lg:sticky lg:top-9 lg:aspect-auto lg:h-[calc(100dvh-11rem)] lg:max-h-[46rem]" />
+            {hasMap ? <LazyMap people={people} chosen={chosen} onChoose={(id) => setChosen(id === chosen ? null : id)} className="aspect-square max-h-[60dvh] w-full sm:aspect-[16/10] lg:sticky lg:top-9 lg:aspect-auto lg:h-[calc(100dvh-11rem)] lg:max-h-[46rem]" />
+              : <Empty icon={MapPinned} title="The map isn't set up yet">Whoever runs this site has to add a Google Maps key. The list shows where people are without it.</Empty>}
             <ul className="card overflow-hidden">
               {people.map((person) => <Row key={person.id} person={person} zone={zone} on={chosen === person.id} onChoose={() => setChosen(person.id === chosen ? null : person.id)} />)}
             </ul>

@@ -6,8 +6,7 @@ import { browser } from "react-dom";
 import { Lock } from "lucide-react";
 import type { Role } from "@/lib/api";
 import { useMe } from "@/lib/hooks";
-import { getSignedInId } from "@/lib/session";
-import { DemoPanel } from "@/features/demo/demo-panel";
+import { currentPersonId } from "@/lib/session";
 import { ButtonLink } from "../ui/button";
 import { Empty } from "../ui/states";
 import { AppShell, ShellSkeleton } from "./app-shell";
@@ -17,11 +16,11 @@ import { homeOf } from "./nav";
 export function SignedIn({ children }: { children: ReactNode }) {
   use(browser("The session is kept in the browser."));
   const router = useRouter();
-  const signedIn = getSignedInId() !== null;
+  const signedIn = currentPersonId() !== null;
   useEffect(() => {
     if (!signedIn) router.replace("/sign-in");
   }, [signedIn, router]);
-  return signedIn ? <><AppShell>{children}</AppShell><DemoPanel /></> : <ShellSkeleton />;
+  return signedIn ? <AppShell>{children}</AppShell> : <ShellSkeleton />;
 }
 
 /** Explains itself when someone opens a page that isn't for them. The backend refuses the data as well. */

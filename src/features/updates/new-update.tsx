@@ -22,7 +22,7 @@ export function NewUpdate() {
   if (list.isPending) return <Loading />;
   if (!list.items) return <Failed error={list.error} onRetry={list.refetch} />;
   if (!list.items.length) {
-    return <Empty icon={ClipboardCheck} title="You have no open tasks" action={<ButtonLink href="/tasks/new">New task</ButtonLink>}>An update is always about one of your tasks.</Empty>;
+    return <Empty wholePage icon={ClipboardCheck} title="You have no open tasks" action={<ButtonLink href="/tasks/new">New task</ButtonLink>}>An update is always about one of your tasks.</Empty>;
   }
   return <NewUpdateForm key={`${bfcacheId}${start}`} tasks={list.items} start={start} />;
 }

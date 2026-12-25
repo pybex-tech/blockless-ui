@@ -11,7 +11,6 @@ import { homeOf } from "@/components/shell/nav";
 import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/ui/field";
 import { FormError } from "@/components/ui/states";
-import { DemoPeople } from "../demo/demo-people";
 import { CONSENT_VERSION } from "../profile/consent-text";
 
 export function SignIn() {
@@ -29,7 +28,6 @@ export function SignIn() {
       <main className="flex flex-col justify-center bg-white px-6 py-10 sm:px-12">
         <div className="mx-auto w-full max-w-sm">
           {sent ? <CodeForm phone={sent.phone} sent={sent.code} onResent={(code) => setSent({ ...sent, code })} onBack={() => setSent(null)} /> : <PhoneForm onSent={(phone, code) => setSent({ phone, code })} />}
-          <DemoPeople />
         </div>
       </main>
     </div>
@@ -81,7 +79,7 @@ function CodeForm({ phone, sent, onResent, onBack }: { phone: string; sent: Code
       <div><h1 className="text-3xl">Enter the code</h1><p className="mt-1.5 text-muted">If {phoneNumber(phone)} was added to Daily Updates, a text with 6 digits is on its way.</p></div>
       <TextField label="Code" inputMode="numeric" autoComplete="one-time-code" autoFocus maxLength={6} value={code} className="text-2xl font-semibold tracking-[0.4em]"
         onChange={(event) => { const typed = event.target.value.replace(/\D/g, ""); setCode(typed); signIn.reset(); if (typed.length === 6) signIn.mutate(typed); }}
-        error={wrong ? "This code is wrong or has expired" : undefined} hint="Demo: the code is 123456." />
+        error={wrong ? "This code is wrong or has expired" : undefined} />
       {!wrong && <FormError error={signIn.error} />}
       <Button type="submit" busy={signIn.isPending} disabled={code.length < 6}>Sign in</Button>
       <Button look="quiet" busy={again.isPending} disabled={wait > 0} onClick={() => again.mutate()}>{wait > 0 ? `Send a new code in ${wait} s` : "Send a new code"}</Button>

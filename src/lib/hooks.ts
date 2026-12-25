@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { messageOf } from "@/components/ui/states";
 import { api, type Page } from "./api";
 import { dayIn } from "./dates";
+import { newId } from "./new-id";
 
 export const meQuery = queryOptions({ queryKey: ["me"], queryFn: () => api.people.me(), staleTime: 60_000 });
 export const organisationQuery = queryOptions({ queryKey: ["organisation"], queryFn: () => api.organisation.get(), staleTime: 60_000 });
@@ -31,10 +32,11 @@ export function useList<T, P extends Page<T> = Page<T>>(key: unknown[], load: (c
 }
 
 /** Everyone or everything for a picker, where paging would get in the way. */
-export const usePeople = (enabled = true) => useQuery({ queryKey: ["people", "all"], queryFn: () => all((cursor) => api.people.list({ cursor, limit: 100 })), enabled });
-export const useProjects = () => useQuery({ queryKey: ["projects", "all"], queryFn: () => all((cursor) => api.projects.list({ cursor, limit: 100 })) });
+export const usePeople = (enabled = true) => useQuery({ queryKey: ["people", "all"], queryFn: () => loadAll((cursor) => api.people.list({ cursor, limit: 100 })), enabled });
+export const useProjects = () => useQuery({ queryKey: ["projects", "all"], queryFn: () => loadAll((cursor) => api.projects.list({ cursor, limit: 100 })) });
 
-async function all<T>(load: (cursor?: string) => Promise<Page<T>>): Promise<T[]> {
+/** Every page of a list, one after the other. */
+export async function loadAll<T>(load: (cursor?: string) => Promise<Page<T>>): Promise<T[]> {
   const items: T[] = [];
   let cursor: string | undefined;
   do {
@@ -71,7 +73,7 @@ export function useAction<Input = void, Output = unknown>(
 export function useSubmitKey() {
   const key = useRef<string | null>(null);
   return {
-    get: () => (key.current ??= crypto.randomUUID()),
+    get: () => (key.current ??= newId()),
     renew: () => { key.current = null; },
   };
 }

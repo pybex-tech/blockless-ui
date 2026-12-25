@@ -15,7 +15,7 @@ import { Confirm, Dialog, useOpen } from "@/components/ui/dialog";
 import { ChoiceTiles, SelectField, TextField } from "@/components/ui/field";
 import { Empty, Failed, FormError, Loading, Skeleton } from "@/components/ui/states";
 import { locationText } from "../team/location-text";
-import { PuneMap } from "../team/pune-map";
+import { hasMap, LazyMap } from "../team/lazy-map";
 import { ABOUT_ROLE, isEmail } from "./add-person";
 
 export function PersonPage({ params }: { params: Promise<{ personId: string }> }) {
@@ -119,7 +119,7 @@ function Location({ person }: { person: Person }) {
   const visible = location.data.state === "SHARING";
   return (
     <div className="card overflow-hidden">
-      {visible && <PuneMap people={[location.data]} className="h-44 rounded-none" />}
+      {visible && hasMap && <LazyMap people={[location.data]} className="h-44 rounded-none" />}
       <div className="flex items-center gap-3 px-5 py-4">
         {!visible && <MapPinOff aria-hidden className="size-5 shrink-0 text-muted" />}
         <p className="flex-1 text-[15px] font-medium">{locationText(location.data, zone)}</p>

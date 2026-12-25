@@ -1,5 +1,4 @@
 import type { Instant, LocalDate, LocalTime, NotificationPreferences, Role, TaskStatus } from "./api/types";
-import { now } from "./clock";
 import { dayIn, daysBetween } from "./dates";
 
 const LOCALE = "en-IN";
@@ -56,7 +55,7 @@ export function dayAndTime(at: Instant, zone: string): string {
 }
 
 export function ago(at: Instant): string {
-  const minutes = Math.max(0, Math.round((now().getTime() - Date.parse(at)) / 60_000));
+  const minutes = Math.max(0, Math.round((Date.now() - Date.parse(at)) / 60_000));
   if (minutes < 1) return "just now";
   if (minutes < 60) return `${count(minutes, "minute")} ago`;
   const hours = Math.round(minutes / 60);
